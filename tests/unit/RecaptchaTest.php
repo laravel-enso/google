@@ -39,6 +39,11 @@ class RecaptchaTest extends TestCase
         ]);
 
         $this->assertTrue($validator->passes());
+
+        Http::assertSent(fn($request) => $request->url() === 'https://recaptcha.test/verify'
+            && $request->method() === 'POST'
+            && $request->hasHeader('Content-Type', 'application/x-www-form-urlencoded')
+            && $request['secret'] === 'test-secret' && $request['response'] === 'valid-token');
     }
 
     #[Test]
@@ -59,5 +64,30 @@ class RecaptchaTest extends TestCase
             'Recaptcha verification failed, please reload the page...',
             $validator->errors()->first('captcha')
         );
+    }
+
+    #[Test]
+    public function verifies_the_requested_action_and_rejects_malformed_or_failed_responses(): void
+    {
+        Http::preventStrayRequests();
+        Http::fakeSequence()->push(['success' => true, 'action' => 'submit'])
+            ->push(['success' => true, 'action' => 'different'])
+            ->push(['success' => true])
+            ->push(['success' => 'false', 'action' => 'submit'])
+            ->push(['success' => true, 'action' => 'submit'], 503)
+            ->push('<html>error</html>');
+
+        foreach ([true, false, false, false, false, false] as $expected) {
+            $validator = Validator::make(['captcha' => 'token'], ['captcha' => [new Recaptcha('submit')]]);
+            $this->assertSame($expected, $validator->passes());
+        }
+    }
+
+    #[Test]
+    public function connection_failure_is_a_validation_error(): void
+    {
+        Http::fake(['*' => Http::failedConnection()]);
+        $validator = Validator::make(['captcha' => 'token'], ['captcha' => [new Recaptcha()]]);
+        $this->assertTrue($validator->fails());
     }
 }

@@ -84,6 +84,11 @@ class Settings extends Model
         return self::current()->places_url;
     }
 
+    public function recaptchaIncomplete(): bool
+    {
+        return ! $this->recaptcha_url || ! $this->recaptcha_secret;
+    }
+
     protected static function newFactory()
     {
         return SettingsFactory::new();

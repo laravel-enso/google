@@ -11,9 +11,7 @@
 
 Google adds Google-related settings, geocoding helpers, Places review access, and a reCAPTCHA validation rule for Laravel Enso.
 
-The package stores a single settings record, supports environment overrides for analytics, ads, maps, places, geocoding, and reCAPTCHA keys, exposes settings endpoints under the Integrations area, and includes a manual upgrade helper for moving legacy table columns toward environment-based configuration.
-
-It is a lightweight integration package rather than a full Google SDK wrapper.
+The package stores Google settings in a single database record. Manage the keys, IDs, and service URLs under Integrations.
 
 ## Installation
 
@@ -40,8 +38,8 @@ php artisan vendor:publish --tag=google-config
 - Settings record for Google integration keys and IDs.
 - Settings endpoints under `integrations.google.settings`.
 - Geocoding and Places helper services.
-- Invokable reCAPTCHA validation rule backed by the configured secret.
-- Manual upgrade helper for deprecating old database columns.
+- Invokable reCAPTCHA validation rule with optional action matching.
+- Manual upgrade helper for restoring settings columns and importing configured values.
 
 ## Usage
 
@@ -56,11 +54,21 @@ $placesKey = Settings::placesKey();
 $recaptchaKey = Settings::recaptchaKey();
 ```
 
-Use the validation rule:
+### reCAPTCHA
+
+Set `recaptcha_url` and `recaptcha_secret` in Google settings. Use `required` alongside the rule so Laravel also rejects missing tokens.
 
 ```php
 use LaravelEnso\Google\Validation\Recaptcha;
+
+return [
+    'g-recaptcha-response' => ['required', new Recaptcha()],
+];
 ```
+
+If the client requests a token for the `submit` action, use `new Recaptcha('submit')` to require an exact match. The default `new Recaptcha()` skips the action check.
+
+The rule sends the secret and token in the body of a form POST. It uses an eight-second timeout and does not follow redirects. Validation fails if the settings are incomplete, the connection fails, or the endpoint fails to return a 2xx response with a boolean `success` of `true`.
 
 ## API
 
