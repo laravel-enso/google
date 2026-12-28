@@ -33,6 +33,10 @@ Optional publish:
 php artisan vendor:publish --tag=google-config
 ```
 
+## Upgrading existing installations
+
+Run `php artisan enso:upgrade` after updating the package. The upgrade adds missing Google Places columns before the Maps ID step and preserves existing values. Check the Places URL, key and place ID in Integrations if the installation predates Places support.
+
 ## Features
 
 - Settings record for Google integration keys and IDs.

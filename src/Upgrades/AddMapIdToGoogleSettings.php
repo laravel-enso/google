@@ -20,7 +20,7 @@ class AddMapIdToGoogleSettings implements MigratesTable, MigratesData
     public function migrateTable(): void
     {
         Schema::table('google_settings', function (Blueprint $table) {
-            $table->string('map_id', 300)->nullable()->after('place_id');
+            $table->string('map_id', 300)->nullable();
         });
     }
 
