@@ -32,7 +32,7 @@
     "homepage": "https://github.com/laravel-enso/google",
     "license": "MIT",
     "require": {
-        "laravel-enso/forms": "^5.0",
+        "laravel-enso/forms": "^10.0.1",
         "laravel-enso/helpers": "^4.0",
         "laravel-enso/upgrade": "^2.13",
         "laravel-enso/migrator": "^2.0"
